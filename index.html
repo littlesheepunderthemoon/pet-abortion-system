@@ -1,0 +1,3205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物寄领养管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5a623;
+            --success-color: #7ed321;
+            --danger-color: #d0021b;
+            --light-color: #f9f9f9;
+            --dark-color: #333;
+            --border-color: #e1e1e1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover, 
+        nav ul li a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            padding: 30px 0;
+            min-height: calc(100vh - 180px);
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            color: var(--dark-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        /* 宠物卡片 */
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .pet-card {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        .pet-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .pet-image-placeholder {
+            width: 100%;
+            height: 200px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 3rem;
+        }
+        
+        .pet-image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .pet-info {
+            padding: 15px;
+        }
+        
+        .pet-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .pet-details {
+            display: flex;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .pet-details span {
+            margin-right: 15px;
+        }
+        
+        .pet-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-available {
+            background-color: rgba(126, 211, 33, 0.2);
+            color: var(--success-color);
+        }
+        
+        .status-pending {
+            background-color: rgba(245, 166, 35, 0.2);
+            color: var(--secondary-color);
+        }
+        
+        .status-adopted {
+            background-color: rgba(208, 2, 27, 0.2);
+            color: var(--danger-color);
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 表格样式 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            margin: 15px 0;
+        }
+        
+        .footer-links a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+        
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .copyright {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                padding: 15px 0;
+            }
+            
+            nav ul {
+                margin: 15px 0;
+            }
+            
+            .pet-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        /* 隐藏页面 */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* 标签页样式 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* 筛选区域 */
+        .filter-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .filter-item {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            color: white;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: var(--success-color);
+        }
+        
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        /* 专门为添加宠物模态框设置更大尺寸 */
+        #addPetModal .modal-content {
+            max-width: 700px;
+            max-height: 85vh;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+            padding-top: 10px;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+        }
+        
+        /* 仪表板样式 */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .stat-card.primary {
+            border-top: 4px solid var(--primary-color);
+        }
+        
+        .stat-card.success {
+            border-top: 4px solid var(--success-color);
+        }
+        
+        .stat-card.secondary {
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .stat-card.danger {
+            border-top: 4px solid var(--danger-color);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        /* 宠物详情页面样式 */
+        .pet-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .pet-detail-image-placeholder {
+            width: 100%;
+            height: 300px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 5rem;
+            border-radius: 8px;
+        }
+        
+        .pet-detail-image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .pet-detail-info {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .pet-detail-name {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .pet-detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .pet-detail-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+        }
+        
+        .pet-detail-meta-item i {
+            color: var(--primary-color);
+        }
+        
+        .pet-detail-section {
+            margin-bottom: 25px;
+        }
+        
+        .pet-detail-section h3 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+            border-left: 3px solid var(--primary-color);
+            padding-left: 10px;
+        }
+        
+        .pet-detail-section p {
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .pet-detail-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .back-button:hover {
+            text-decoration: underline;
+        }
+        
+        /* 表单网格布局 */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-full-width {
+            grid-column: 1 / -1;
+        }
+        
+        @media (max-width: 768px) {
+            .pet-detail-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .pet-detail-actions {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+            
+            #addPetModal .modal-content {
+                max-height: 90vh;
+            }
+        }
+
+        /* 管理员导航特殊样式 */
+        .admin-nav {
+            background-color: var(--danger-color);
+        }
+        
+        .admin-nav a {
+            color: white !important;
+        }
+        
+        .admin-nav a:hover {
+            background-color: #b3001a !important;
+        }
+
+        /* 联系信息模态框样式 */
+        .contact-info {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .contact-item i {
+            width: 30px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                    <span>宠物寄领养平台</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-page="home">首页</a></li>
+                        <li><a href="#" class="nav-link" data-page="pets">宠物浏览</a></li>
+                        <li><a href="#" class="nav-link" data-page="foster">寄养服务</a></li>
+                        <li><a href="#" class="nav-link" data-page="profile">个人中心</a></li>
+                        <!-- 添加管理员导航，默认隐藏 -->
+                        <li id="adminNavItem" style="display: none;" class="admin-nav">
+                            <a href="#" class="nav-link" data-page="admin">管理员</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="user-actions">
+                    <button id="loginBtn" class="btn btn-outline">登录</button>
+                    <button id="registerBtn" class="btn btn-primary">注册</button>
+                    <div id="userInfo" style="display: none;">
+                        <span id="userName"></span>
+                        <button id="logoutBtn" class="btn btn-outline" style="margin-left: 10px;">退出</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <div class="container main-content">
+        <!-- 首页 -->
+        <div id="home" class="page active">
+            <h1 class="page-title">欢迎来到宠物寄领养平台</h1>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">平台简介</h2>
+                </div>
+                <p>本平台致力于为宠物爱好者提供一个安全、透明、易用的在线平台，连接宠物送养人与潜在的领养人，并为用户提供临时的宠物寄养服务。</p>
+                <p>通过规范流程，提高宠物领养率和寄养匹配效率，确保宠物进入负责任的家庭。</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">待领养宠物</h2>
+                    <a href="#" class="btn btn-primary" data-page="pets" id="viewAllPetsBtn">查看全部</a>
+                </div>
+                <div class="pet-grid" id="homePetsContainer">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">寄养需求</h2>
+                    <a href="#" class="btn btn-primary" data-page="foster" id="viewAllFosterBtn">查看全部</a>
+                </div>
+                <div class="pet-grid" id="homeFosterContainer">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 宠物浏览页面 -->
+        <div id="pets" class="page">
+            <h1 class="page-title">宠物浏览</h1>
+            
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="form-group filter-item">
+                        <label class="form-label">宠物类型</label>
+                        <select class="form-control" id="petTypeFilter">
+                            <option value="">全部</option>
+                            <option value="猫">猫</option>
+                            <option value="狗">狗</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group filter-item">
+                        <label class="form-label">性别</label>
+                        <select class="form-control" id="genderFilter">
+                            <option value="">全部</option>
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                    <div class="form-group filter-item">
+                        <label class="form-label">年龄</label>
+                        <select class="form-control" id="ageFilter">
+                            <option value="">全部</option>
+                            <option value="幼年">幼年(0-1岁)</option>
+                            <option value="青年">青年(1-5岁)</option>
+                            <option value="成年">成年(5岁以上)</option>
+                        </select>
+                    </div>
+                    <div class="form-group filter-item">
+                        <label class="form-label">所在城市</label>
+                        <input type="text" class="form-control" id="cityFilter" placeholder="输入城市">
+                    </div>
+                    <div class="form-group filter-item">
+                        <button class="btn btn-primary" id="applyFilter">筛选</button>
+                        <button class="btn btn-outline" id="resetFilter">重置</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pet-grid" id="petsContainer">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+
+        <!-- 宠物详情页面 -->
+        <div id="pet-detail" class="page">
+            <!-- 内容将通过JavaScript动态生成 -->
+        </div>
+
+        <!-- 寄养服务页面 -->
+        <div id="foster" class="page">
+            <h1 class="page-title">寄养服务</h1>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="foster-list">寄养需求</div>
+                <div class="tab" data-tab="my-foster">我的寄养</div>
+                <div class="tab" data-tab="add-foster">发布需求</div>
+            </div>
+            
+            <div id="foster-list" class="tab-content active">
+                <div class="pet-grid" id="fosterContainer">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+            
+            <div id="my-foster" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">我发布的寄养需求</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>宠物</th>
+                                    <th>寄养时间</th>
+                                    <th>酬金</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myFosterTable">
+                                <tr><td colspan="5" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="add-foster" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">发布寄养需求</h2>
+                    </div>
+                    <form id="addFosterForm">
+                        <div class="form-group">
+                            <label class="form-label">宠物选择</label>
+                            <select class="form-control" id="fosterPet" required>
+                                <option value="">请选择宠物</option>
+                                <option value="type_dog">狗</option>
+                                <option value="type_cat">猫</option>
+                                <option value="type_other">其它</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">宠物品种</label>
+                            <input type="text" class="form-control" id="fosterBreed" placeholder="请输入宠物品种（如哈士奇、波斯猫）">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">宠物性别</label>
+                            <select class="form-control" id="fosterPetSex" required>
+                                <option value="">请选择性别</option>
+                                <option value="公">公</option>
+                                <option value="母">母</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">寄养标题</label>
+                            <input type="text" class="form-control" id="fosterTitle" placeholder="例如：寻找临时寄养家庭" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">开始日期</label>
+                            <input type="date" class="form-control" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">结束日期</label>
+                            <input type="date" class="form-control" id="endDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">寄养要求</label>
+                            <textarea class="form-control" id="fosterRequirements" rows="4" placeholder="请详细描述您的寄养要求..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">酬金（元）</label>
+                            <input type="number" class="form-control" id="fosterReward" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn btn-primary">发布需求</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人中心页面 -->
+        <div id="profile" class="page">
+            <h1 class="page-title">个人中心</h1>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="profile-info">个人信息</div>
+                <div class="tab" data-tab="my-pets">我的宠物</div>
+                <div class="tab" data-tab="my-applications">我的申请</div>
+                <div class="tab" data-tab="my-favorites">我的收藏</div>
+            </div>
+            
+            <div id="profile-info" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">个人信息</h2>
+                    </div>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="profileUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" class="form-control" id="profilePhone">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">所在城市</label>
+                            <input type="text" class="form-control" id="profileCity">
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">修改密码</h2>
+                    </div>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label class="form-label">当前密码</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">修改密码</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="my-pets" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">我发布的宠物</h2>
+                        <button class="btn btn-primary" id="addPetBtn">发布新宠物</button>
+                    </div>
+                    <div class="pet-grid" id="myPetsContainer">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="my-applications" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">我的领养申请</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>宠物</th>
+                                    <th>申请时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myApplicationsTable">
+                                <tr><td colspan="4" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="my-favorites" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">我的收藏</h2>
+                    </div>
+                    <div class="pet-grid" id="myFavoritesContainer">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员页面（仅管理员可见） -->
+        <div id="admin" class="page">
+            <h1 class="page-title">管理员面板</h1>
+            
+            <div class="dashboard-stats">
+                <div class="stat-card primary">
+                    <div class="stat-label">总用户数</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">宠物总数</div>
+                    <div class="stat-value" id="totalPets">0</div>
+                </div>
+                <div class="stat-card secondary">
+                    <div class="stat-label">待审核内容</div>
+                    <div class="stat-value" id="pendingReviews">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-label">违规用户</div>
+                    <div class="stat-value" id="bannedUsers">0</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="admin-content">内容管理</div>
+                <div class="tab" data-tab="admin-users">用户管理</div>
+                <div class="tab" data-tab="admin-applications">申请管理</div>
+            </div>
+            
+            <div id="admin-content" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">待审核宠物</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>宠物名称</th>
+                                    <th>发布者</th>
+                                    <th>发布时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingPetsTable">
+                                <tr><td colspan="4" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">待审核寄养需求</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>寄养标题</th>
+                                    <th>发布者</th>
+                                    <th>发布时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingFostersTable">
+                                <tr><td colspan="4" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="admin-users" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">用户列表</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>注册时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <tr><td colspan="4" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="admin-applications" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">领养申请记录</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>申请人</th>
+                                    <th>宠物</th>
+                                    <th>申请时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable">
+                                <tr><td colspan="5" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                    <span>宠物寄领养平台</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#">关于我们</a>
+                    <a href="#">联系我们</a>
+                    <a href="#">隐私政策</a>
+                    <a href="#">使用条款</a>
+                    <a href="#">帮助中心</a>
+                </div>
+                <div class="copyright">
+                    &copy; 2023 宠物寄领养平台. 保留所有权利.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 模态框 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">用户登录</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">登录</button>
+            </form>
+            <div style="text-align: center; margin-top: 15px;">
+                <span>还没有账号？<a href="#" id="switchToRegister">立即注册</a></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">用户注册</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">确认密码</label>
+                    <input type="password" class="form-control" id="confirmRegisterPassword" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话</label>
+                    <input type="tel" class="form-control" id="registerPhone">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">所在城市</label>
+                    <input type="text" class="form-control" id="registerCity">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">注册</button>
+            </form>
+            <div style="text-align: center; margin-top: 15px;">
+                <span>已有账号？<a href="#" id="switchToLogin">立即登录</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加宠物模态框 -->
+    <div class="modal" id="addPetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">发布新宠物</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="addPetForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">宠物名称</label>
+                        <input type="text" class="form-control" id="petName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">宠物类型</label>
+                        <select class="form-control" id="petType" required>
+                            <option value="">请选择</option>
+                            <option value="猫">猫</option>
+                            <option value="狗">狗</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">品种</label>
+                        <input type="text" class="form-control" id="petBreed" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select class="form-control" id="petGender" required>
+                            <option value="">请选择</option>
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">年龄（岁）</label>
+                        <input type="number" class="form-control" id="petAge" min="0" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">所在城市</label>
+                        <input type="text" class="form-control" id="petCity" required>
+                    </div>
+                </div>
+                
+                <div class="form-group form-full-width">
+                    <label class="form-label">宠物描述</label>
+                    <textarea class="form-control" id="petDescription" rows="3" placeholder="请描述宠物的性格、特点等信息..." required></textarea>
+                </div>
+                
+                <div class="form-group form-full-width">
+                    <label class="form-label">健康状况</label>
+                    <textarea class="form-control" id="petHealth" rows="2" placeholder="请描述宠物的健康状况、疫苗接种情况等..." required></textarea>
+                </div>
+                
+                <div class="form-group form-full-width">
+                    <label class="form-label">领养要求</label>
+                    <textarea class="form-control" id="petRequirements" rows="2" placeholder="请说明对领养人的要求..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">发布宠物信息</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 联系发布者模态框 -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">发布者联系方式</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="contact-info" id="contactInfo">
+                <!-- 联系信息将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知 -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+    // API配置
+    const API_BASE_URL = 'http://localhost:3000/api';
+    let authToken = localStorage.getItem('authToken');
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+    // 统一的API请求函数
+    async function apiRequest(endpoint, options = {}) {
+        const url = `${API_BASE_URL}${endpoint}`;
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            ...options
+        };
+        
+        if (authToken) {
+            config.headers['Authorization'] = `Bearer ${authToken}`;
+        }
+        
+        try {
+            const response = await fetch(url, config);
+            
+            // 检查响应状态
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: '请求失败' }));
+                throw new Error(errorData.message || `HTTP ${response.status}`);
+            }
+            
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('API请求错误:', error);
+            throw error;
+        }
+    }
+
+    // DOM 元素
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userInfo = document.getElementById('userInfo');
+    const userName = document.getElementById('userName');
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    const addPetModal = document.getElementById('addPetModal');
+    const contactModal = document.getElementById('contactModal');
+    const closeModals = document.querySelectorAll('.close-modal');
+    const switchToRegister = document.getElementById('switchToRegister');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const notification = document.getElementById('notification');
+    const addPetBtn = document.getElementById('addPetBtn');
+
+    // 页面导航
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const pageId = link.getAttribute('data-page');
+            showPage(pageId);
+            
+            // 更新导航激活状态
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
+
+    // 显示页面
+    function showPage(pageId) {
+        console.log('切换到页面:', pageId);
+        pages.forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        
+        // 加载页面数据
+        if (pageId === 'home') {
+            loadHomePage();
+        } else if (pageId === 'pets') {
+            loadPetsPage();
+        } else if (pageId === 'foster') {
+            loadFosterPage();
+        } else if (pageId === 'profile') {
+            loadProfilePage();
+        } else if (pageId === 'admin') {
+            loadAdminPage();
+        }
+    }
+
+    // 加载首页数据
+    async function loadHomePage() {
+        console.log('加载首页数据...');
+        try {
+            // 显示待领养宠物
+            const pets = await apiRequest('/pets');
+            const homePetsContainer = document.getElementById('homePetsContainer');
+            
+            // 清空容器，避免重复
+            homePetsContainer.innerHTML = '';
+            
+            const availablePets = pets.filter(pet => pet.status === '可领养').slice(0, 4);
+            
+            if (availablePets.length > 0) {
+                availablePets.forEach(pet => {
+                    const petCard = createPetCard(pet);
+                    homePetsContainer.appendChild(petCard);
+                });
+            } else {
+                homePetsContainer.innerHTML = '<div class="loading">暂无待领养宠物</div>';
+            }
+            
+            // 显示寄养需求
+            const fosters = await apiRequest('/foster');
+            const homeFosterContainer = document.getElementById('homeFosterContainer');
+            
+            // 清空容器，避免重复
+            homeFosterContainer.innerHTML = '';
+            
+            const availableFosters = fosters.filter(foster => foster.status === '招募中').slice(0, 4);
+            
+            if (availableFosters.length > 0) {
+                availableFosters.forEach(foster => {
+                    const fosterCard = createFosterCard(foster);
+                    homeFosterContainer.appendChild(fosterCard);
+                });
+            } else {
+                homeFosterContainer.innerHTML = '<div class="loading">暂无寄养需求</div>';
+            }
+        } catch (error) {
+            console.error('加载首页数据失败:', error);
+            document.getElementById('homePetsContainer').innerHTML = '<div class="loading">加载失败</div>';
+            document.getElementById('homeFosterContainer').innerHTML = '<div class="loading">加载失败</div>';
+        }
+    }
+
+    function normalizeBreed(breed) {
+        if (!breed) return '';
+        let text = String(breed);
+        text = text.replace(/cat/gi, '猫').replace(/dog/gi, '狗');
+        text = text.replace(/猫缅因·缅因/g, '猫·缅因');
+        text = text.replace(/狗缅因·缅因/g, '狗·缅因');
+        // 如果拼音直接出现，尝试替换
+        text = text.replace(/(?<![\u4e00-\u9fa5])猫缅因/g, '猫·缅因');
+        text = text.replace(/(?<![\u4e00-\u9fa5])狗缅因/g, '狗·缅因');
+        return text;
+    }
+
+    function getAnimalTypeFromName(name) {
+        if (!name) return '';
+        const normalized = String(name).trim();
+
+        if (/^(?:狗|dog)/i.test(normalized)) return '狗';
+        if (/^(?:猫|cat)/i.test(normalized)) return '猫';
+        if (/^(?:其(?:他)?|other)/i.test(normalized)) return '其他';
+
+        const dotIndex = normalized.indexOf('·');
+        if (dotIndex > 0) {
+            const beforeDot = normalized.slice(0, dotIndex);
+            if (/^(?:狗|猫|其他)$/.test(beforeDot)) return beforeDot;
+            // 如果前部分包含类型+品种，只取首字
+            if (/^狗/.test(beforeDot)) return '狗';
+            if (/^猫/.test(beforeDot)) return '猫';
+            if (/^其(?:他)?/.test(beforeDot)) return '其他';
+        }
+
+        return '';
+    }
+
+    function formatTypeAndBreed(petName, breedValue) {
+        const normalizedBreed = normalizeBreed(breedValue || '').trim();
+        let type = getAnimalTypeFromName(petName);
+        let breed = normalizedBreed;
+
+        // 如果类型未可识别，尝试从品种中识别
+        if (!type && normalizedBreed) {
+            const maybeType = getAnimalTypeFromName(normalizedBreed);
+            if (maybeType) type = maybeType;
+        }
+
+        // 如果品种未填，从名字内提取
+        if (!breed && petName) {
+            const name = String(petName).trim();
+            const dotIdx = name.indexOf('·');
+            if (dotIdx >= 0) {
+                breed = name.slice(dotIdx + 1).trim();
+                if (breed) breed = normalizeBreed(breed);
+            } else if (type && name.startsWith(type)) {
+                const candidateBreed = name.slice(type.length).trim();
+                if (candidateBreed) breed = normalizeBreed(candidateBreed);
+            }
+        }
+
+        if (!type && petName) {
+            const name = String(petName).trim();
+            const dotIdx = name.indexOf('·');
+            if (dotIdx >= 0) {
+                type = name.slice(0, dotIdx).trim();
+            } else if (name.length > 0) {
+                // 如果名字完全是“狗罗威纳”，取前缀类型
+                if (/^狗/.test(name)) type = '狗';
+                else if (/^猫/.test(name)) type = '猫';
+                else if (/^其(?:他)?/.test(name)) type = '其他';
+                else type = name;
+            }
+        }
+
+        if (!breed) {
+            return type || '未知';
+        }
+
+        if (!type) {
+            return breed;
+        }
+
+        return `${type}·${breed}`;
+    }
+
+    // 创建宠物卡片
+    function createPetCard(pet) {
+        const card = document.createElement('div');
+        card.className = 'pet-card';
+        card.setAttribute('data-pet-id', pet.pet_id);
+        const normalized = formatTypeAndBreed(pet.name, pet.breed);
+        const normalizedBreed = normalizeBreed(pet.breed || '');
+
+        const imageHtml = pet.images && pet.images.length > 0 ? 
+            `<img src="${pet.images[0]}" alt="${pet.name}">` :
+            `<i class="fas fa-${normalized.includes('狗') ? 'dog' : normalized.includes('猫') ? 'cat' : 'paw'}"></i>`;
+        
+        const statusClass = pet.status === '可领养' ? 'status-available' : 
+                           pet.status === '待审核' ? 'status-pending' : 'status-adopted';
+        const statusText = pet.status === '可领养' ? '待领养' : 
+                          pet.status === '待审核' ? '审核中' : '已领养';
+        
+        card.innerHTML = `
+            <div class="pet-image-placeholder">
+                ${imageHtml}
+            </div>
+            <div class="pet-info">
+                <div class="pet-name">${pet.name || '未知宠物'}</div>
+                <div class="pet-details">
+                    <span>${normalized || '未知品种'}</span>
+                    <span>${pet.gender || '未知'}</span>
+                </div>
+                <div class="pet-details">
+                    <span>${pet.age || '?'}岁</span>
+                    <span>${pet.location || '未知地点'}</span>
+                </div>
+                <span class="pet-status ${statusClass}">${statusText}</span>
+            </div>
+        `;
+        
+        // 添加点击事件
+        card.addEventListener('click', () => {
+            const petId = parseInt(card.getAttribute('data-pet-id'));
+            showPetDetail(petId);
+        });
+        
+        return card;
+    }
+
+    // 创建寄养卡片
+    function createFosterCard(foster) {
+        const card = document.createElement('div');
+        card.className = 'pet-card';
+        card.setAttribute('data-foster-id', foster.foster_id);
+        const normalizedBreed = normalizeBreed(foster.breed || '');
+        const typeBreedLabel = formatTypeAndBreed(foster.pet_name, foster.breed);
+        
+        const imageHtml = foster.images && foster.images.length > 0 ? 
+            `<img src="${foster.images[0]}" alt="${foster.title}">` :
+            `<i class="fas fa-${typeBreedLabel.includes('狗') ? 'dog' : typeBreedLabel.includes('猫') ? 'cat' : 'paw'}"></i>`;
+        
+        card.innerHTML = `
+            <div class="pet-image-placeholder">
+                ${imageHtml}
+            </div>
+            <div class="pet-info">
+                <div class="pet-name">${foster.title || '未知标题'}</div>
+                <div class="pet-details">
+                    <span>${typeBreedLabel || '未知宠物'}</span>
+                    <span>${foster.gender || '未知'}</span>
+                </div>
+                <div class="pet-details">
+                    <span>${foster.start_date || '未知'} 至 ${foster.end_date || '未知'}</span>
+                </div>
+                <div class="pet-details">
+                    <span>酬金: ${foster.reward || 0}元</span>
+                </div>
+                <span class="pet-status status-available">寻找寄养</span>
+            </div>
+        `;
+        
+        // 添加点击事件
+        card.addEventListener('click', () => {
+            const fosterId = parseInt(card.getAttribute('data-foster-id'));
+            showFosterDetail(fosterId);
+        });
+        
+        return card;
+    }
+
+    // 加载宠物浏览页面
+    async function loadPetsPage() {
+        console.log('加载宠物页面...');
+        const petsContainer = document.getElementById('petsContainer');
+        petsContainer.innerHTML = '<div class="loading">加载中...</div>';
+        
+        try {
+            const pets = await apiRequest('/pets');
+            
+            // 清空容器
+            petsContainer.innerHTML = '';
+            
+            if (pets.length > 0) {
+                pets.forEach(pet => {
+                    const petCard = createPetCard(pet);
+                    petsContainer.appendChild(petCard);
+                });
+            } else {
+                petsContainer.innerHTML = '<div class="loading">暂无宠物信息</div>';
+            }
+        } catch (error) {
+            console.error('加载宠物列表失败:', error);
+            petsContainer.innerHTML = '<div class="loading">加载失败</div>';
+        }
+        
+        // 筛选功能 - 移除旧的事件监听器，添加新的
+        document.getElementById('applyFilter').removeEventListener('click', applyPetFilters);
+        document.getElementById('resetFilter').removeEventListener('click', resetPetFilters);
+        
+        document.getElementById('applyFilter').addEventListener('click', applyPetFilters);
+        document.getElementById('resetFilter').addEventListener('click', resetPetFilters);
+    }
+
+    // 显示宠物详情
+    async function showPetDetail(petId) {
+        try {
+            const pet = await apiRequest(`/pets/${petId}`);
+            
+            const petDetailPage = document.getElementById('pet-detail');
+            
+            petDetailPage.innerHTML = `
+                <a href="#" class="back-button" data-page="pets"><i class="fas fa-arrow-left"></i> 返回宠物列表</a>
+                <h1 class="page-title">宠物详情</h1>
+                
+                <div class="pet-detail-container">
+                    <div class="pet-detail-image">
+                        <div class="pet-detail-image-placeholder">
+                            ${pet.images && pet.images.length > 0 ? 
+                                `<img src="${pet.images[0]}" alt="${pet.name}">` :
+                                `<i class="fas fa-${pet.breed && pet.breed.includes('狗') ? 'dog' : pet.breed && pet.breed.includes('猫') ? 'cat' : 'paw'}"></i>`
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="pet-detail-info">
+                        <h1 class="pet-detail-name">${pet.name || '未知宠物'}</h1>
+                        
+                        <div class="pet-detail-meta">
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-paw"></i>
+                                <span>${pet.breed || '未知品种'}</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-venus-mars"></i>
+                                <span>${pet.gender || '未知'}</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-birthday-cake"></i>
+                                <span>${pet.age || '?'}岁</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${pet.location || '未知地点'}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>关于我</h3>
+                            <p>${pet.description || '暂无描述'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>健康状况</h3>
+                            <p>${pet.health_status || '暂无信息'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>发布者信息</h3>
+                            <p>用户名: ${pet.username || '未知用户'}</p>
+                            <p>联系电话: ${pet.contact_phone || '暂无'}</p>
+                            <p>所在城市: ${pet.location || '未知'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-actions">
+                            ${currentUser ? `
+                                <button class="btn btn-primary" id="applyAdoption">申请领养</button>
+                                <button class="btn btn-outline" id="addToFavorites">加入收藏</button>
+                                <button class="btn btn-outline" id="contactOwner">联系发布者</button>
+                            ` : `
+                                <button class="btn btn-primary" id="loginToAction">登录后操作</button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 添加返回按钮事件
+            petDetailPage.querySelector('.back-button').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('pets');
+            });
+            
+            // 添加操作按钮事件
+            if (currentUser) {
+                document.getElementById('applyAdoption').addEventListener('click', () => applyForAdoption(petId));
+                document.getElementById('addToFavorites').addEventListener('click', () => addToFavorites(petId));
+                document.getElementById('contactOwner').addEventListener('click', () => showContactInfo(pet.user_id, pet.username));
+            } else {
+                document.getElementById('loginToAction').addEventListener('click', () => loginModal.classList.add('active'));
+            }
+            
+            showPage('pet-detail');
+            
+        } catch (error) {
+            showNotification('获取宠物详情失败: ' + error.message, 'error');
+            console.error('获取宠物详情失败:', error);
+        }
+    }
+
+    // 显示发布者联系信息
+    async function showContactInfo(userId, username) {
+        try {
+            // 获取用户详细信息
+            const userInfo = await apiRequest(`/user/${userId}/contact`);
+            
+            const contactInfo = document.getElementById('contactInfo');
+            contactInfo.innerHTML = `
+                <h4>${username || '未知用户'} 的联系方式</h4>
+                <div class="contact-item">
+                    <i class="fas fa-user"></i>
+                    <span>用户名: ${userInfo.username || '未知'}</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>联系电话: ${userInfo.phone || '未提供'}</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>所在城市: ${userInfo.city || '未提供'}</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>如需进一步联系，请通过以上信息与发布者沟通</span>
+                </div>
+            `;
+            
+            contactModal.classList.add('active');
+            
+        } catch (error) {
+            showNotification('获取联系信息失败: ' + error.message, 'error');
+            console.error('获取联系信息失败:', error);
+        }
+    }
+
+    // 显示寄养详情
+    async function showFosterDetail(fosterId) {
+        try {
+            const foster = await apiRequest(`/foster/${fosterId}`);
+            
+            const petDetailPage = document.getElementById('pet-detail');
+            
+            petDetailPage.innerHTML = `
+                <a href="#" class="back-button" data-page="foster"><i class="fas fa-arrow-left"></i> 返回寄养列表</a>
+                <h1 class="page-title">寄养需求详情</h1>
+                
+                <div class="pet-detail-container">
+                    <div class="pet-detail-image">
+                        <div class="pet-detail-image-placeholder">
+                            ${foster.images && foster.images.length > 0 ? 
+                                `<img src="${foster.images[0]}" alt="${foster.title}">` :
+                                `<i class="fas fa-paw"></i>`
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="pet-detail-info">
+                        <h1 class="pet-detail-name">${foster.title || '未知标题'}</h1>
+                        
+                        <div class="pet-detail-meta">
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-paw"></i>
+                                <span>${foster.pet_name || '未知宠物'}</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-dna"></i>
+                                <span>${foster.breed || '未知品种'}</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-venus-mars"></i>
+                                <span>${foster.gender || '未知'}</span>
+                            </div>
+                            <div class="pet-detail-meta-item">
+                                <i class="fas fa-birthday-cake"></i>
+                                <span>${foster.age || '?'}岁</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>寄养时间</h3>
+                            <p>${foster.start_date || '未知'} 至 ${foster.end_date || '未知'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>寄养要求</h3>
+                            <p>${foster.requirements || '暂无要求说明'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>酬金</h3>
+                            <p>${foster.reward || 0}元</p>
+                        </div>
+                        
+                        <div class="pet-detail-section">
+                            <h3>发布者信息</h3>
+                            <p>用户名: ${foster.username || '未知用户'}</p>
+                            <p>联系电话: ${foster.contact_phone || '暂无'}</p>
+                            <p>所在城市: ${foster.city || '未知'}</p>
+                        </div>
+                        
+                        <div class="pet-detail-actions">
+                            ${currentUser ? `
+                                <button class="btn btn-primary" id="contactFosterOwner">联系发布者</button>
+                            ` : `
+                                <button class="btn btn-primary" id="loginToAction">登录后操作</button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 添加返回按钮事件
+            petDetailPage.querySelector('.back-button').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('foster');
+            });
+            
+            // 添加操作按钮事件
+            if (currentUser) {
+                document.getElementById('contactFosterOwner').addEventListener('click', () => showContactInfo(foster.user_id, foster.username));
+            } else {
+                document.getElementById('loginToAction').addEventListener('click', () => loginModal.classList.add('active'));
+            }
+            
+            showPage('pet-detail');
+            
+        } catch (error) {
+            showNotification('获取寄养详情失败: ' + error.message, 'error');
+            console.error('获取寄养详情失败:', error);
+        }
+    }
+
+    // 申请领养
+    async function applyForAdoption(petId) {
+        if (!currentUser) {
+            showNotification('请先登录', 'error');
+            return;
+        }
+        
+        try {
+            await apiRequest('/applications', {
+                method: 'POST',
+                body: JSON.stringify({
+                    petId: petId,
+                    applicationText: `我想领养这只宠物，希望能给它一个温暖的家。`
+                })
+            });
+            
+            showNotification('领养申请已提交，请等待审核', 'success');
+            
+        } catch (error) {
+            showNotification('申请失败: ' + error.message, 'error');
+        }
+    }
+
+    // 添加到收藏
+    async function addToFavorites(petId) {
+        if (!currentUser) {
+            showNotification('请先登录', 'error');
+            return;
+        }
+        
+        try {
+            await apiRequest('/favorites', {
+                method: 'POST',
+                body: JSON.stringify({ petId: petId })
+            });
+            
+            showNotification('已添加到收藏', 'success');
+            
+        } catch (error) {
+            showNotification('收藏失败: ' + error.message, 'error');
+        }
+    }
+
+    // 应用宠物筛选
+    async function applyPetFilters() {
+        const typeFilter = document.getElementById('petTypeFilter').value;
+        const genderFilter = document.getElementById('genderFilter').value;
+        const ageFilter = document.getElementById('ageFilter').value;
+        const cityFilter = document.getElementById('cityFilter').value.toLowerCase();
+        
+        try {
+            let pets = await apiRequest('/pets');
+            
+            // 客户端筛选
+            const filteredPets = pets.filter(pet => {
+                return (!typeFilter || (pet.breed && pet.breed.includes(typeFilter))) &&
+                       (!genderFilter || pet.gender === genderFilter) &&
+                       (!ageFilter || (
+                           (ageFilter === '幼年' && pet.age <= 1) ||
+                           (ageFilter === '青年' && pet.age > 1 && pet.age <= 5) ||
+                           (ageFilter === '成年' && pet.age > 5)
+                       )) &&
+                       (!cityFilter || (pet.location && pet.location.toLowerCase().includes(cityFilter)));
+            });
+            
+            const petsContainer = document.getElementById('petsContainer');
+            
+            // 清空容器
+            petsContainer.innerHTML = '';
+            
+            if (filteredPets.length > 0) {
+                filteredPets.forEach(pet => {
+                    const petCard = createPetCard(pet);
+                    petsContainer.appendChild(petCard);
+                });
+            } else {
+                petsContainer.innerHTML = '<div class="loading">没有找到符合条件的宠物</div>';
+            }
+        } catch (error) {
+            console.error('筛选宠物失败:', error);
+            showNotification('筛选失败: ' + error.message, 'error');
+        }
+    }
+
+    // 重置宠物筛选
+    function resetPetFilters() {
+        document.getElementById('petTypeFilter').value = '';
+        document.getElementById('genderFilter').value = '';
+        document.getElementById('ageFilter').value = '';
+        document.getElementById('cityFilter').value = '';
+        loadPetsPage();
+    }
+
+    // 加载寄养服务页面
+    async function loadFosterPage() {
+        console.log('加载寄养页面...');
+        try {
+            // 加载寄养需求列表
+            const fosters = await apiRequest('/foster');
+            const fosterContainer = document.getElementById('fosterContainer');
+            
+            // 清空容器
+            fosterContainer.innerHTML = '';
+            
+            const availableFosters = fosters.filter(foster => foster.status === '招募中');
+            
+            if (availableFosters.length > 0) {
+                availableFosters.forEach(foster => {
+                    const fosterCard = createFosterCard(foster);
+                    fosterContainer.appendChild(fosterCard);
+                });
+            } else {
+                fosterContainer.innerHTML = '<div class="loading">暂无寄养需求</div>';
+            }
+            
+            // 加载我的寄养
+            if (currentUser) {
+                const myFosters = await apiRequest('/foster/my');
+                const myFosterTable = document.getElementById('myFosterTable');
+                
+                if (myFosters.length > 0) {
+                    myFosterTable.innerHTML = myFosters.map(foster => `
+                        <tr>
+                            <td>${formatTypeAndBreed(foster.pet_name, foster.breed) || '未知宠物'}</td>
+                            <td>${foster.start_date || '未知'} 至 ${foster.end_date || '未知'}</td>
+                            <td>${foster.reward || 0}元</td>
+                            <td>
+                                <span class="pet-status ${foster.status === '招募中' ? 'status-available' : 'status-pending'}">
+                                    ${foster.status === '招募中' ? '寻找中' : '已匹配'}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline view-foster" data-foster-id="${foster.foster_id}">查看</button>
+                                <button class="btn btn-sm btn-danger cancel-foster" data-foster-id="${foster.foster_id}">取消</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                    // 添加查看按钮事件
+                    document.querySelectorAll('.view-foster').forEach(button => {
+                        button.addEventListener('click', () => {
+                            const fosterId = parseInt(button.getAttribute('data-foster-id'));
+                            showFosterDetail(fosterId);
+                        });
+                    });
+                    
+                    // 添加取消按钮事件
+                    document.querySelectorAll('.cancel-foster').forEach(button => {
+                        button.addEventListener('click', () => {
+                            const fosterId = parseInt(button.getAttribute('data-foster-id'));
+                            cancelFoster(fosterId);
+                        });
+                    });
+                } else {
+                    myFosterTable.innerHTML = '<tr><td colspan="5">您还没有发布寄养需求</td></tr>';
+                }
+            }
+            
+        } catch (error) {
+            console.error('加载寄养页面失败:', error);
+            document.getElementById('fosterContainer').innerHTML = '<div class="loading">加载失败</div>';
+            if (document.getElementById('myFosterTable')) {
+                document.getElementById('myFosterTable').innerHTML = '<tr><td colspan="5">加载失败</td></tr>';
+            }
+        }
+    }
+        
+       // 在 loadFosterPage 函数中找到标签页切换处理部分，修改为：
+document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.removeEventListener('click', handleTabClick);
+    tab.addEventListener('click', handleTabClick);
+});
+
+function handleTabClick() {
+    const tabId = this.getAttribute('data-tab');
+    
+    // 更新标签激活状态
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    
+    // 显示对应内容
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    
+    // 当切换到发布需求标签时，自动加载宠物列表
+    if (tabId === 'add-foster' && currentUser) {
+        console.log('切换到发布需求标签，加载宠物列表');
+        loadPetsForFoster();
+    }
+}
+
+// 页面加载时，如果已经在发布需求标签页，也加载宠物列表
+if (document.getElementById('add-foster').classList.contains('active') && currentUser) {
+    console.log('初始化时在发布需求标签页，加载宠物列表');
+    loadPetsForFoster();
+}
+
+        
+        // 添加寄养需求表单提交
+        document.getElementById('addFosterForm').removeEventListener('submit', handleFosterSubmit);
+        document.getElementById('addFosterForm').addEventListener('submit', handleFosterSubmit);
+        
+        function handleFosterSubmit(e) {
+            e.preventDefault();
+            addFosterListing();
+        }
+
+    
+       // 加载用户宠物列表到寄养需求表单
+async function loadPetsForFoster() {
+    try {
+        console.log('开始加载宠物列表...');
+        
+        const myPets = await apiRequest('/pets/my');
+        const fosterPetSelect = document.getElementById('fosterPet');
+        
+        console.log('获取到的宠物数据:', myPets);
+        
+        if (!fosterPetSelect) {
+            console.error('未找到fosterPet元素');
+            return;
+        }
+        
+        // 清空现有选项并添加基础类型选项
+        fosterPetSelect.innerHTML = `
+            <option value="">请选择宠物</option>
+            <option value="type_dog">狗</option>
+            <option value="type_cat">猫</option>
+            <option value="type_other">其他</option>
+        `;
+        
+        // 添加用户的所有宠物
+        if (myPets && myPets.length > 0) {
+            myPets.forEach(pet => {
+                // 只显示状态为"可领养"的宠物，避免选择已领养或审核中的宠物
+                if (pet.status === '可领养') {
+                    const option = document.createElement('option');
+                    option.value = pet.pet_id;
+                    
+                    // 显示宠物名称和品种
+                    let displayText = `${pet.name}`;
+                    if (pet.breed) {
+                        displayText += ` (${pet.breed})`;
+                    }
+                    
+                    option.textContent = displayText;
+                    fosterPetSelect.appendChild(option);
+                }
+            });
+            console.log(`成功加载 ${fosterPetSelect.options.length - 1} 只宠物到下拉列表`);
+            
+            // 如果没有可用的宠物，显示提示
+            if (fosterPetSelect.options.length === 1) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '没有可用的宠物，请先发布宠物';
+                option.disabled = true;
+                fosterPetSelect.appendChild(option);
+            }
+        } else {
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = '您还没有发布任何宠物';
+            option.disabled = true;
+            fosterPetSelect.appendChild(option);
+            console.log('用户没有发布任何宠物');
+        }
+    } catch (error) {
+        console.error('加载用户宠物失败:', error);
+        
+        // 出错时显示错误信息
+        const fosterPetSelect = document.getElementById('fosterPet');
+        if (fosterPetSelect) {
+            fosterPetSelect.innerHTML = '<option value="">加载失败，请刷新页面</option>';
+        }
+        
+        showNotification('加载宠物列表失败: ' + error.message, 'error');
+    }
+}
+
+async function addFosterListing() {
+    if (!currentUser) {
+        showNotification('请先登录', 'error');
+        return;
+    }
+    
+    let petId = document.getElementById('fosterPet').value;
+    const fosterBreed = document.getElementById('fosterBreed').value.trim();
+    const fosterSex = document.getElementById('fosterPetSex').value;
+    const title = document.getElementById('fosterTitle').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const requirements = document.getElementById('fosterRequirements').value;
+    const reward = parseFloat(document.getElementById('fosterReward').value) || 0;
+    
+    if (!petId) {
+        showNotification('请选择要寄养的宠物', 'error');
+        return;
+    }
+
+    if (!fosterSex) {
+        showNotification('请选择宠物性别', 'error');
+        return;
+    }
+
+    if (petId.startsWith('type_') && !fosterBreed) {
+        showNotification('请选择宠物品种', 'error');
+        return;
+    }
+
+    if (!title || !startDate || !endDate || !requirements) {
+        showNotification('请填写完整的寄养信息', 'error');
+        return;
+    }
+    
+    if (new Date(startDate) >= new Date(endDate)) {
+        showNotification('结束日期必须晚于开始日期', 'error');
+        return;
+    }
+
+    // 选择类型选项时，用输入的品种创建临时宠物并获取petId
+    if (petId.startsWith('type_')) {
+        const petType = petId.split('_')[1];
+        const petTypeLabel = petType === 'dog' ? '狗' : petType === 'cat' ? '猫' : '其他';
+        const petName = `${petTypeLabel}${fosterBreed}`;
+        const petBreed = fosterBreed;
+        const petGender = fosterSex;
+        const petAge = 1;
+        const petCity = currentUser.city || '未知';
+        const petDesc = `自动生成寄养宠物：${petTypeLabel} · ${petBreed}`;
+
+        try {
+            const newPet = await apiRequest('/pets', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: petName,
+                    breed: petBreed,
+                    gender: petGender,
+                    age: petAge,
+                    city: petCity,
+                    description: petDesc
+                })
+            });
+
+            if (!newPet || !newPet.pet_id) {
+                throw new Error('创建临时宠物失败，请稍后重试');
+            }
+            petId = newPet.pet_id;
+        } catch (error) {
+            showNotification('创建宠物失败: ' + error.message, 'error');
+            return;
+        }
+    }
+
+    // 检查选择的宠物是否有效（不是禁用选项）
+    const fosterPetSelect = document.getElementById('fosterPet');
+    const selectedOption = fosterPetSelect.options[fosterPetSelect.selectedIndex];
+    if (selectedOption.disabled) {
+        showNotification('请选择有效的宠物', 'error');
+        return;
+    }
+
+    try {
+        await apiRequest('/foster', {
+            method: 'POST',
+            body: JSON.stringify({
+                petId: parseInt(petId),
+                title: title,
+                startDate: startDate,
+                endDate: endDate,
+                requirements: requirements,
+                reward: reward
+            })
+        });
+        
+        showNotification('寄养需求发布成功', 'success');
+        document.getElementById('addFosterForm').reset();
+        
+        // 刷新寄养列表
+        loadFosterPage();
+        
+    } catch (error) {
+        showNotification('发布失败: ' + error.message, 'error');
+    }
+}
+
+                // 取消寄养需求
+        async function cancelFoster(fosterId) {
+            if (confirm('确定要取消这个寄养需求吗？此操作不可撤销。')) {
+                try {
+                    await apiRequest(`/foster/${fosterId}`, { method: 'DELETE' });
+                    showNotification('寄养需求已取消', 'success');
+                    // 重新加载寄养页面
+                    loadFosterPage();
+                    } catch (error) {
+                    showNotification('取消失败: ' + error.message, 'error');
+                }
+            }
+    }
+
+    // 加载个人中心页面
+async function loadProfilePage() {
+    if (!currentUser) {
+        showNotification('请先登录', 'error');
+        showPage('home');
+        return;
+    }
+    
+    try {
+        // 加载个人信息
+        const userInfo = await apiRequest('/user/profile');
+        document.getElementById('profileUsername').value = userInfo.username || '';
+        document.getElementById('profilePhone').value = userInfo.phone || '';
+        document.getElementById('profileCity').value = userInfo.city || '';
+        
+        // 加载我的宠物
+        const myPets = await apiRequest('/pets/my');
+        const myPetsContainer = document.getElementById('myPetsContainer');
+        
+        // 清空容器
+        myPetsContainer.innerHTML = '';
+        
+        if (myPets.length > 0) {
+            myPets.forEach(pet => {
+                const petCard = createPetCard(pet);
+                myPetsContainer.appendChild(petCard);
+            });
+        } else {
+            myPetsContainer.innerHTML = '<div class="loading">您还没有发布宠物</div>';
+        }
+        
+        // 加载我的领养申请
+        await loadMyApplications();
+        
+        // 加载我的收藏
+        await loadMyFavorites();
+        
+    } catch (error) {
+        console.error('加载个人中心失败:', error);
+        showNotification('加载个人信息失败: ' + error.message, 'error');
+    }
+    
+    // 标签页切换
+    document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+        tab.removeEventListener('click', handleProfileTabClick);
+        tab.addEventListener('click', handleProfileTabClick);
+    });
+    
+    function handleProfileTabClick() {
+        const tabId = this.getAttribute('data-tab');
+        
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        
+        // 切换到对应标签时重新加载数据
+        if (tabId === 'my-applications') {
+            loadMyApplications();
+        } else if (tabId === 'my-favorites') {
+            loadMyFavorites();
+        }
+    }
+    
+    // 个人信息表单提交
+    document.getElementById('profileForm').removeEventListener('submit', handleProfileSubmit);
+    document.getElementById('profileForm').addEventListener('submit', handleProfileSubmit);
+    
+    function handleProfileSubmit(e) {
+        e.preventDefault();
+        updateProfile();
+    }
+    
+    // 密码修改表单提交
+    document.getElementById('passwordForm').removeEventListener('submit', handlePasswordSubmit);
+    document.getElementById('passwordForm').addEventListener('submit', handlePasswordSubmit);
+    
+    function handlePasswordSubmit(e) {
+        e.preventDefault();
+        changePassword();
+    }
+}
+
+// 加载我的领养申请
+async function loadMyApplications() {
+    try {
+        const applications = await apiRequest('/applications/my');
+        const myApplicationsTable = document.getElementById('myApplicationsTable');
+        
+        if (applications.length > 0) {
+            myApplicationsTable.innerHTML = applications.map(app => `
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            ${app.images && app.images.length > 0 ? 
+                                `<img src="${app.images[0]}" alt="${app.petName}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; margin-right: 10px;">` : 
+                                `<div style="width: 50px; height: 50px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 4px; margin-right: 10px;">
+                                    <i class="fas fa-paw" style="color: #999;"></i>
+                                </div>`
+                            }
+                            <div>
+                                <strong>${app.petName || '未知宠物'}</strong><br>
+                                <small>${app.breed || '未知品种'}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${app.application_time ? new Date(app.application_time).toLocaleString() : '未知'}</td>
+                    <td>
+                        <span class="pet-status ${
+                            app.status === '已通过' ? 'status-available' : 
+                            app.status === '已拒绝' ? 'status-adopted' : 'status-pending'
+                        }">
+                            ${app.status || '待处理'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline view-application" data-pet-id="${app.pet_id}">查看</button>
+                        ${!app.status || app.status === '待处理' ? 
+                            `<button class="btn btn-sm btn-danger cancel-application" data-application-id="${app.application_id}">取消</button>` : 
+                            ''
+                        }
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 添加查看按钮事件
+            document.querySelectorAll('.view-application').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const petId = parseInt(btn.getAttribute('data-pet-id'));
+                    showPetDetail(petId);
+                });
+            });
+            
+            // 添加取消申请按钮事件
+            document.querySelectorAll('.cancel-application').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const applicationId = parseInt(btn.getAttribute('data-application-id'));
+                    cancelApplication(applicationId);
+                });
+            });
+        } else {
+            myApplicationsTable.innerHTML = '<tr><td colspan="4">您还没有提交任何领养申请</td></tr>';
+        }
+    } catch (error) {
+        console.error('加载领养申请失败:', error);
+        document.getElementById('myApplicationsTable').innerHTML = '<tr><td colspan="4">加载失败</td></tr>';
+    }
+}
+
+// 加载我的收藏
+async function loadMyFavorites() {
+    try {
+        const favorites = await apiRequest('/favorites');
+        const myFavoritesContainer = document.getElementById('myFavoritesContainer');
+        
+        // 清空容器
+        myFavoritesContainer.innerHTML = '';
+        
+        if (favorites.length > 0) {
+            favorites.forEach(pet => {
+                const petCard = createPetCard(pet);
+                myFavoritesContainer.appendChild(petCard);
+            });
+        } else {
+            myFavoritesContainer.innerHTML = '<div class="loading">您还没有收藏任何宠物</div>';
+        }
+    } catch (error) {
+        console.error('加载收藏失败:', error);
+        document.getElementById('myFavoritesContainer').innerHTML = '<div class="loading">加载失败</div>';
+    }
+}
+
+// 取消领养申请
+async function cancelApplication(applicationId) {
+    if (confirm('确定要取消这个领养申请吗？')) {
+        try {
+            await apiRequest(`/applications/${applicationId}`, { method: 'DELETE' });
+            showNotification('申请已取消', 'success');
+            loadMyApplications(); // 重新加载申请列表
+        } catch (error) {
+            showNotification('取消申请失败: ' + error.message, 'error');
+        }
+    }
+}
+
+    // 更新个人信息
+    async function updateProfile() {
+        const username = document.getElementById('profileUsername').value;
+        const phone = document.getElementById('profilePhone').value;
+        const city = document.getElementById('profileCity').value;
+        
+        try {
+            await apiRequest('/user/profile', {
+                method: 'PUT',
+                body: JSON.stringify({ username, phone, city })
+            });
+            
+            // 更新本地存储的用户信息
+            currentUser.username = username;
+            currentUser.phone = phone;
+            currentUser.city = city;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showNotification('个人信息更新成功', 'success');
+            
+        } catch (error) {
+            showNotification('更新失败: ' + error.message, 'error');
+        }
+    }
+
+    // 修改密码
+    async function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (newPassword !== confirmPassword) {
+            showNotification('新密码与确认密码不一致', 'error');
+            return;
+        }
+        
+        try {
+            await apiRequest('/user/password', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                })
+            });
+            
+            showNotification('密码修改成功', 'success');
+            document.getElementById('passwordForm').reset();
+            
+        } catch (error) {
+            showNotification('密码修改失败: ' + error.message, 'error');
+        }
+    }
+
+    // 加载管理员页面
+async function loadAdminPage() {
+    if (!currentUser) {
+        showNotification('请先登录', 'error');
+        showPage('home');
+        return;
+    }
+    
+    // 检查管理员权限
+    if (currentUser.role !== 'admin') {
+        showNotification('您没有管理员权限', 'error');
+        showPage('home');
+        return;
+    }
+    
+    try {
+        // 加载管理员统计数据
+        const stats = await apiRequest('/admin/stats');
+        document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+        document.getElementById('totalPets').textContent = stats.totalPets || 0;
+        document.getElementById('pendingReviews').textContent = stats.pendingReviews || 0;
+        document.getElementById('bannedUsers').textContent = stats.bannedUsers || 0;
+        
+        // 加载待审核宠物
+        const pendingPets = await apiRequest('/admin/pets/pending');
+        const pendingPetsTable = document.getElementById('pendingPetsTable');
+        
+        if (pendingPets.length > 0) {
+            pendingPetsTable.innerHTML = pendingPets.map(pet => `
+                <tr>
+                    <td>${pet.name || '未知宠物'}</td>
+                    <td>${pet.username || '未知用户'}</td>
+                    <td>${pet.created_time ? new Date(pet.created_time).toLocaleDateString() : '未知'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-success approve-pet" data-pet-id="${pet.pet_id}">通过</button>
+                        <button class="btn btn-sm btn-danger reject-pet" data-pet-id="${pet.pet_id}">拒绝</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 添加审核按钮事件
+            document.querySelectorAll('.approve-pet').forEach(btn => {
+                btn.addEventListener('click', () => approvePet(btn.getAttribute('data-pet-id')));
+            });
+            document.querySelectorAll('.reject-pet').forEach(btn => {
+                btn.addEventListener('click', () => rejectPet(btn.getAttribute('data-pet-id')));
+            });
+        } else {
+            pendingPetsTable.innerHTML = '<tr><td colspan="4">暂无待审核宠物</td></tr>';
+        }
+        
+        // 加载待审核寄养需求
+        const pendingFosters = await apiRequest('/admin/foster/pending');
+        const pendingFostersTable = document.getElementById('pendingFostersTable');
+        
+        if (pendingFosters.length > 0) {
+            pendingFostersTable.innerHTML = pendingFosters.map(foster => `
+                <tr>
+                    <td>${foster.title || '未知标题'}</td>
+                    <td>${foster.username || '未知用户'}</td>
+                    <td>${foster.created_time ? new Date(foster.created_time).toLocaleDateString() : '未知'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-success approve-foster" data-foster-id="${foster.foster_id}">通过</button>
+                        <button class="btn btn-sm btn-danger reject-foster" data-foster-id="${foster.foster_id}">拒绝</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 添加审核按钮事件
+            document.querySelectorAll('.approve-foster').forEach(btn => {
+                btn.addEventListener('click', () => approveFoster(btn.getAttribute('data-foster-id')));
+            });
+            document.querySelectorAll('.reject-foster').forEach(btn => {
+                btn.addEventListener('click', () => rejectFoster(btn.getAttribute('data-foster-id')));
+            });
+        } else {
+            pendingFostersTable.innerHTML = '<tr><td colspan="4">暂无待审核寄养需求</td></tr>';
+        }
+        
+        // 加载用户列表
+        const users = await apiRequest('/admin/users');
+        const usersTable = document.getElementById('usersTable');
+        
+        if (users.length > 0) {
+            usersTable.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.username || '未知用户'}</td>
+                    <td>${user.created_time ? new Date(user.created_time).toLocaleDateString() : '未知'}</td>
+                    <td>
+                        <span class="pet-status ${user.role === 'admin' ? 'status-available' : 'status-pending'}">
+                            ${user.role === 'admin' ? '管理员' : '普通用户'}
+                        </span>
+                    </td>
+                    <td>
+                        ${user.role !== 'admin' ? 
+                            `<button class="btn btn-sm btn-danger ban-user" data-user-id="${user.user_id}">封禁</button>` : 
+                            '<span class="text-muted">系统管理员</span>'
+                        }
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 添加封禁按钮事件
+            document.querySelectorAll('.ban-user').forEach(btn => {
+                btn.addEventListener('click', () => banUser(btn.getAttribute('data-user-id')));
+            });
+        } else {
+            usersTable.innerHTML = '<tr><td colspan="4">暂无用户数据</td></tr>';
+        }
+        
+        // 加载申请记录
+        const applications = await apiRequest('/admin/applications');
+        const applicationsTable = document.getElementById('applicationsTable');
+        
+        if (applications.length > 0) {
+            applicationsTable.innerHTML = applications.map(app => `
+                <tr>
+                    <td>${app.username || '未知用户'}</td>
+                    <td>${app.petName || '未知宠物'}</td>
+                    <td>${app.application_time ? new Date(app.application_time).toLocaleDateString() : '未知'}</td>
+                    <td>
+                        <span class="pet-status ${
+                            app.status === '已通过' ? 'status-available' : 
+                            app.status === '已拒绝' ? 'status-adopted' : 'status-pending'
+                        }">
+                            ${app.status || '待处理'}
+                        </span>
+                    </td>
+                    <td>
+                        ${!app.status || app.status === '待处理' ? `
+                            <button class="btn btn-sm btn-success approve-application" data-application-id="${app.application_id}">通过</button>
+                            <button class="btn btn-sm btn-danger reject-application" data-application-id="${app.application_id}">拒绝</button>
+                        ` : '<span class="text-muted">已处理</span>'}
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 添加申请处理按钮事件
+            document.querySelectorAll('.approve-application').forEach(btn => {
+                btn.addEventListener('click', () => approveApplication(btn.getAttribute('data-application-id')));
+            });
+            document.querySelectorAll('.reject-application').forEach(btn => {
+                btn.addEventListener('click', () => rejectApplication(btn.getAttribute('data-application-id')));
+            });
+        } else {
+            applicationsTable.innerHTML = '<tr><td colspan="5">暂无申请记录</td></tr>';
+        }
+        
+        // 添加管理员标签页切换功能
+        document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+            tab.removeEventListener('click', handleAdminTabClick);
+            tab.addEventListener('click', handleAdminTabClick);
+        });
+        
+        showNotification('管理员页面加载完成', 'success');
+        
+    } catch (error) {
+        console.error('加载管理员页面失败:', error);
+        showNotification('加载管理员页面失败: ' + error.message, 'error');
+    }
+}
+
+// 管理员标签页切换
+function handleAdminTabClick() {
+    const tabId = this.getAttribute('data-tab');
+    
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+}
+
+// 管理员操作函数 - 添加数据同步
+async function approvePet(petId) {
+    try {
+        await apiRequest(`/admin/pets/${petId}/approve`, { method: 'POST' });
+        showNotification('宠物审核通过', 'success');
+        // 更新统计数据
+        await updateAdminStats();
+        // 重新加载当前标签页内容
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function rejectPet(petId) {
+    try {
+        await apiRequest(`/admin/pets/${petId}/reject`, { method: 'POST' });
+        showNotification('宠物审核拒绝', 'success');
+        await updateAdminStats();
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function approveFoster(fosterId) {
+    try {
+        await apiRequest(`/admin/foster/${fosterId}/approve`, { method: 'POST' });
+        showNotification('寄养需求审核通过', 'success');
+        await updateAdminStats();
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function rejectFoster(fosterId) {
+    try {
+        await apiRequest(`/admin/foster/${fosterId}/reject`, { method: 'POST' });
+        showNotification('寄养需求审核拒绝', 'success');
+        await updateAdminStats();
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function approveApplication(applicationId) {
+    try {
+        await apiRequest(`/admin/applications/${applicationId}/approve`, { method: 'POST' });
+        showNotification('领养申请已通过', 'success');
+        await updateAdminStats();
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function rejectApplication(applicationId) {
+    try {
+        await apiRequest(`/admin/applications/${applicationId}/reject`, { method: 'POST' });
+        showNotification('领养申请已拒绝', 'success');
+        await updateAdminStats();
+        await reloadCurrentAdminTab();
+    } catch (error) {
+        showNotification('操作失败: ' + error.message, 'error');
+    }
+}
+
+async function banUser(userId) {
+    if (confirm('确定要封禁此用户吗？')) {
+        try {
+            await apiRequest(`/admin/users/${userId}/ban`, { method: 'POST' });
+            showNotification('用户已封禁', 'success');
+            await updateAdminStats();
+            await reloadCurrentAdminTab();
+        } catch (error) {
+            showNotification('操作失败: ' + error.message, 'error');
+        }
+    }
+}
+
+// 更新管理员统计数据
+async function updateAdminStats() {
+    try {
+        const stats = await apiRequest('/admin/stats');
+        document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+        document.getElementById('totalPets').textContent = stats.totalPets || 0;
+        document.getElementById('pendingReviews').textContent = stats.pendingReviews || 0;
+        document.getElementById('bannedUsers').textContent = stats.bannedUsers || 0;
+    } catch (error) {
+        console.error('更新统计数据失败:', error);
+    }
+}
+
+// 重新加载当前管理员标签页
+async function reloadCurrentAdminTab() {
+    const activeTab = document.querySelector('#admin .tab.active');
+    if (!activeTab) return;
+    
+    const tabId = activeTab.getAttribute('data-tab');
+    
+    try {
+        if (tabId === 'admin-content') {
+            // 重新加载内容管理标签页
+            await loadPendingPets();
+            await loadPendingFosters();
+        } else if (tabId === 'admin-users') {
+            // 重新加载用户管理标签页
+            await loadUsersList();
+        } else if (tabId === 'admin-applications') {
+            // 重新加载申请管理标签页
+            await loadApplicationsList();
+        }
+    } catch (error) {
+        console.error('重新加载标签页失败:', error);
+    }
+}
+
+// 分离加载函数以便重用
+async function loadPendingPets() {
+    const pendingPets = await apiRequest('/admin/pets/pending');
+    const pendingPetsTable = document.getElementById('pendingPetsTable');
+    
+    if (pendingPets.length > 0) {
+        pendingPetsTable.innerHTML = pendingPets.map(pet => `
+            <tr>
+                <td>${pet.name || '未知宠物'}</td>
+                <td>${pet.username || '未知用户'}</td>
+                <td>${pet.created_time ? new Date(pet.created_time).toLocaleDateString() : '未知'}</td>
+                <td>
+                    <button class="btn btn-sm btn-success approve-pet" data-pet-id="${pet.pet_id}">通过</button>
+                    <button class="btn btn-sm btn-danger reject-pet" data-pet-id="${pet.pet_id}">拒绝</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // 重新绑定事件
+        document.querySelectorAll('.approve-pet').forEach(btn => {
+            btn.addEventListener('click', () => approvePet(btn.getAttribute('data-pet-id')));
+        });
+        document.querySelectorAll('.reject-pet').forEach(btn => {
+            btn.addEventListener('click', () => rejectPet(btn.getAttribute('data-pet-id')));
+        });
+    } else {
+        pendingPetsTable.innerHTML = '<tr><td colspan="4">暂无待审核宠物</td></tr>';
+    }
+}
+
+async function loadPendingFosters() {
+    const pendingFosters = await apiRequest('/admin/foster/pending');
+    const pendingFostersTable = document.getElementById('pendingFostersTable');
+    
+    if (pendingFosters.length > 0) {
+        pendingFostersTable.innerHTML = pendingFosters.map(foster => `
+            <tr>
+                <td>${foster.title || '未知标题'}</td>
+                <td>${foster.username || '未知用户'}</td>
+                <td>${foster.created_time ? new Date(foster.created_time).toLocaleDateString() : '未知'}</td>
+                <td>
+                    <button class="btn btn-sm btn-success approve-foster" data-foster-id="${foster.foster_id}">通过</button>
+                    <button class="btn btn-sm btn-danger reject-foster" data-foster-id="${foster.foster_id}">拒绝</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        document.querySelectorAll('.approve-foster').forEach(btn => {
+            btn.addEventListener('click', () => approveFoster(btn.getAttribute('data-foster-id')));
+        });
+        document.querySelectorAll('.reject-foster').forEach(btn => {
+            btn.addEventListener('click', () => rejectFoster(btn.getAttribute('data-foster-id')));
+        });
+    } else {
+        pendingFostersTable.innerHTML = '<tr><td colspan="4">暂无待审核寄养需求</td></tr>';
+    }
+}
+
+async function loadUsersList() {
+    const users = await apiRequest('/admin/users');
+    const usersTable = document.getElementById('usersTable');
+    
+    if (users.length > 0) {
+        usersTable.innerHTML = users.map(user => `
+            <tr>
+                <td>${user.username || '未知用户'}</td>
+                <td>${user.created_time ? new Date(user.created_time).toLocaleDateString() : '未知'}</td>
+                <td>
+                    <span class="pet-status ${user.role === 'admin' ? 'status-available' : 'status-pending'}">
+                        ${user.role === 'admin' ? '管理员' : '普通用户'}
+                    </span>
+                    ${user.status === 'banned' ? '<span class="pet-status status-adopted" style="margin-left: 5px;">已封禁</span>' : ''}
+                </td>
+                <td>
+                    ${user.role !== 'admin' ? 
+                        `<button class="btn btn-sm btn-danger ban-user" data-user-id="${user.user_id}">${user.status === 'banned' ? '解封' : '封禁'}</button>` : 
+                        '<span class="text-muted">系统管理员</span>'
+                    }
+                </td>
+            </tr>
+        `).join('');
+        
+        document.querySelectorAll('.ban-user').forEach(btn => {
+            btn.addEventListener('click', () => banUser(btn.getAttribute('data-user-id')));
+        });
+    } else {
+        usersTable.innerHTML = '<tr><td colspan="4">暂无用户数据</td></tr>';
+    }
+}
+
+async function loadApplicationsList() {
+    const applications = await apiRequest('/admin/applications');
+    const applicationsTable = document.getElementById('applicationsTable');
+    
+    if (applications.length > 0) {
+        applicationsTable.innerHTML = applications.map(app => `
+            <tr>
+                <td>${app.username || '未知用户'}</td>
+                <td>${app.petName || '未知宠物'}</td>
+                <td>${app.application_time ? new Date(app.application_time).toLocaleDateString() : '未知'}</td>
+                <td>
+                    <span class="pet-status ${
+                        app.status === '已通过' ? 'status-available' : 
+                        app.status === '已拒绝' ? 'status-adopted' : 'status-pending'
+                    }">
+                        ${app.status || '待处理'}
+                    </span>
+                </td>
+                <td>
+                    ${!app.status || app.status === '待处理' ? `
+                        <button class="btn btn-sm btn-success approve-application" data-application-id="${app.application_id}">通过</button>
+                        <button class="btn btn-sm btn-danger reject-application" data-application-id="${app.application_id}">拒绝</button>
+                    ` : '<span class="text-muted">已处理</span>'}
+                </td>
+            </tr>
+        `).join('');
+        
+        document.querySelectorAll('.approve-application').forEach(btn => {
+            btn.addEventListener('click', () => approveApplication(btn.getAttribute('data-application-id')));
+        });
+        document.querySelectorAll('.reject-application').forEach(btn => {
+            btn.addEventListener('click', () => rejectApplication(btn.getAttribute('data-application-id')));
+        });
+    } else {
+        applicationsTable.innerHTML = '<tr><td colspan="5">暂无申请记录</td></tr>';
+    }
+}
+
+    // 显示通知
+    function showNotification(message, type = 'info') {
+        notification.textContent = message;
+        notification.className = `notification ${type}`;
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+
+    // 更新用户界面
+    function updateUserInterface() {
+        if (currentUser) {
+            loginBtn.style.display = 'none';
+            registerBtn.style.display = 'none';
+            userInfo.style.display = 'flex';
+            userName.textContent = currentUser.username;
+            
+            // 管理员导航显示逻辑
+            const adminNavItem = document.getElementById('adminNavItem');
+            if (adminNavItem) {
+                adminNavItem.style.display = currentUser.role === 'admin' ? 'block' : 'none';
+            }
+        } else {
+            loginBtn.style.display = 'inline-block';
+            registerBtn.style.display = 'inline-block';
+            userInfo.style.display = 'none';
+            
+            // 隐藏管理员入口
+            const adminNavItem = document.getElementById('adminNavItem');
+            if (adminNavItem) {
+                adminNavItem.style.display = 'none';
+            }
+        }
+    }
+
+    // 页面加载时恢复登录状态
+    function restoreLoginState() {
+        if (authToken && currentUser) {
+            updateUserInterface();
+        }
+    }
+
+    // 登录功能
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        try {
+            const result = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+            
+            // 保存token和用户信息
+            authToken = result.token;
+            localStorage.setItem('authToken', authToken);
+            localStorage.setItem('currentUser', JSON.stringify(result.user));
+            
+            currentUser = result.user;
+            
+            console.log('登录成功，用户信息:', currentUser);
+            
+            updateUserInterface();
+            
+            loginModal.classList.remove('active');
+            showNotification('登录成功', 'success');
+            
+            // 刷新当前页面
+            const activePage = document.querySelector('.page.active').id;
+            showPage(activePage);
+            
+        } catch (error) {
+            showNotification('登录失败: ' + error.message, 'error');
+        }
+    });
+
+    // 注册功能
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('registerUsername').value;
+        const password = document.getElementById('registerPassword').value;
+        const confirmPassword = document.getElementById('confirmRegisterPassword').value;
+        const phone = document.getElementById('registerPhone').value;
+        const city = document.getElementById('registerCity').value;
+        
+        if (password !== confirmPassword) {
+            showNotification('密码与确认密码不一致', 'error');
+            return;
+        }
+        
+        try {
+            const result = await apiRequest('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, password, phone, city })
+            });
+            
+            // 保存token和用户信息
+            authToken = result.token;
+            localStorage.setItem('authToken', authToken);
+            localStorage.setItem('currentUser', JSON.stringify(result.user));
+            
+            currentUser = result.user;
+            updateUserInterface();
+            
+            registerModal.classList.remove('active');
+            showNotification('注册成功', 'success');
+            
+            // 刷新当前页面
+            const activePage = document.querySelector('.page.active').id;
+            showPage(activePage);
+            
+        } catch (error) {
+            showNotification('注册失败: ' + error.message, 'error');
+        }
+    });
+
+    // 退出登录
+    logoutBtn.addEventListener('click', () => {
+        currentUser = null;
+        authToken = null;
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('currentUser');
+        updateUserInterface();
+        showNotification('已退出登录', 'success');
+        showPage('home');
+    });
+
+    // 模态框控制
+    loginBtn.addEventListener('click', () => {
+        loginModal.classList.add('active');
+    });
+
+    registerBtn.addEventListener('click', () => {
+        registerModal.classList.add('active');
+    });
+
+    closeModals.forEach(btn => {
+        btn.addEventListener('click', () => {
+            loginModal.classList.remove('active');
+            registerModal.classList.remove('active');
+            addPetModal.classList.remove('active');
+            contactModal.classList.remove('active');
+        });
+    });
+
+    switchToRegister.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginModal.classList.remove('active');
+        registerModal.classList.add('active');
+    });
+
+    switchToLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        registerModal.classList.remove('active');
+        loginModal.classList.add('active');
+    });
+
+    // 发布新宠物
+    addPetBtn.addEventListener('click', () => {
+        if (!currentUser) {
+            showNotification('请先登录', 'error');
+            return;
+        }
+        addPetModal.classList.add('active');
+    });
+
+    document.getElementById('addPetForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        addNewPet();
+    });
+
+    // 添加新宠物
+    async function addNewPet() {
+        const name = document.getElementById('petName').value;
+        const type = document.getElementById('petType').value;
+        const breed = document.getElementById('petBreed').value;
+        const gender = document.getElementById('petGender').value;
+        const age = parseFloat(document.getElementById('petAge').value);
+        const city = document.getElementById('petCity').value;
+        const description = document.getElementById('petDescription').value;
+        const health = document.getElementById('petHealth').value;
+        const requirements = document.getElementById('petRequirements').value;
+        
+        try {
+            await apiRequest('/pets', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name,
+                    breed: `${type}·${breed}`,
+                    gender,
+                    age,
+                    city,
+                    description,
+                    healthStatus: health,
+                    requirements
+                })
+            });
+            
+            // 关闭模态框
+            addPetModal.classList.remove('active');
+            
+            // 显示通知
+            showNotification('宠物发布成功，等待审核', 'success');
+            
+            // 重置表单
+            document.getElementById('addPetForm').reset();
+            
+            // 刷新个人中心页面
+            loadProfilePage();
+            
+        } catch (error) {
+            showNotification('发布失败: ' + error.message, 'error');
+        }
+    }
+
+    // 初始化
+    // 在init函数中添加以下代码
+function init() {
+    // 恢复登录状态
+    restoreLoginState();
+    
+    // 加载首页
+    loadHomePage();
+    
+    // 添加查看全部按钮的点击事件
+    document.getElementById('viewAllPetsBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        // 切换到宠物浏览页面
+        showPage('pets');
+        // 更新导航激活状态
+        updateNavActiveState('pets');
+    });
+    
+    document.getElementById('viewAllFosterBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        // 切换到寄养服务页面
+        showPage('foster');
+        // 更新导航激活状态
+        updateNavActiveState('foster');
+    });
+    
+    console.log('系统初始化完成');
+}
+
+// 添加更新导航激活状态的辅助函数
+function updateNavActiveState(pageId) {
+    navLinks.forEach(nav => nav.classList.remove('active'));
+    document.querySelector(`.nav-link[data-page="${pageId}"]`).classList.add('active');
+}
+
+    // 启动应用
+    init();
+</script>
+</body>
+</html>
